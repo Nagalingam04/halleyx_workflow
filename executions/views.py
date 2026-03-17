@@ -67,7 +67,7 @@ class CancelExecutionView(APIView):
 
         return Response({"message": "Execution canceled successfully."}, status=status.HTTP_200_OK)
 
-# class RetryExecutionView(APIView):
+
     permission_classes = [IsAuthenticated]
 
     def post(self, request, pk):
