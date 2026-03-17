@@ -1,19 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
 function Login({ setIsAuthenticated }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
-    const navigate = useNavigate();
-
-    useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-        navigate("/");
-    }
-    }, []);
+  const navigate = useNavigate();
 
   const login = async () => {
     try {
@@ -24,19 +16,35 @@ function Login({ setIsAuthenticated }) {
 
       localStorage.setItem("token", res.data.access);
       setIsAuthenticated(true);
-      alert("Login successful!");
       navigate("/");
     } catch (err) {
-      alert("Login failed");
+      alert("Invalid credentials");
     }
   };
 
   return (
-    <div>
-      <h2>Login</h2>
-      <input placeholder="username" onChange={(e) => setUsername(e.target.value)} />
-      <input type="password" placeholder="password" onChange={(e) => setPassword(e.target.value)} />
-      <button onClick={login}>Login</button>
+    <div className="login-container">
+      <div className="login-card">
+        <h2>Welcome Back 👋</h2>
+        <p style={{ opacity: 0.7 }}>Login to continue</p>
+
+        <input
+          className="input"
+          placeholder="Username"
+          onChange={(e) => setUsername(e.target.value)}
+        />
+
+        <input
+          type="password"
+          className="input"
+          placeholder="Password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <button onClick={login} className="login-btn">
+          Login
+        </button>
+      </div>
     </div>
   );
 }

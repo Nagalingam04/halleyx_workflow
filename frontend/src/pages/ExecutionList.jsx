@@ -60,7 +60,7 @@ function ExecutionList() {
         Clear All Executions
       </button>
 
-      <table border="1" cellPadding="10" cellSpacing="0" width="100%">
+      <table className = "table-wrapper" border="1" cellPadding="10" cellSpacing="0" width="100%">
         <thead>
           <tr>
             <th>Execution_ID</th>
@@ -79,7 +79,19 @@ function ExecutionList() {
             <tr key={execution.id}>
               <td>{execution.id}</td>
               <td>{execution.workflow_name}</td>
-              <td>{execution.status}</td>
+              <td>
+                <span
+                  className={
+                    execution.status === "completed"
+                      ? "badge badge-success"
+                      : execution.status === "failed"
+                      ? "badge badge-failed"
+                      : "badge badge-progress"
+                  }
+                >
+                  {execution.status}
+                </span>
+              </td>
               <td>{execution.workflow_version}</td>
               <td>{execution.retries}</td>
               <td>{execution.triggered_by_username || "Anonymous"}</td>
@@ -102,22 +114,34 @@ function ExecutionList() {
 
       {executions.length === 0 && <p>No executions found.</p>}
       
-      {selectedExecution && (
-        <div style={{ marginTop: "30px" }}>
-          <h3>Execution Logs</h3>
-          <p>
-            <strong>Executed By:</strong> {selectedExecution.triggered_by_username || "Anonymous"}
-          </p>
-          <ul>
-            {selectedExecution.logs.map((log) => (
-              <li key={log.id}>
-                [{log.status}] {log.step_name ? `${log.step_name} - ` : ""}
-                {log.message}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {selectedExecution && 
+      <div className="card">
+        <h3>Execution Logs</h3>
+
+        <p>
+          <strong>Executed By:</strong>{" "}
+          {selectedExecution.triggered_by_username || "Anonymous"}
+        </p>
+
+        {selectedExecution.logs.map((log) => (
+          <div className="log" key={log.id}>
+            <strong
+              style={{
+                color:
+                  log.status.includes("failed")
+                    ? "#ef4444"
+                    : log.status.includes("completed")
+                    ? "#22c55e"
+                    : "#60a5fa",
+              }}
+            >
+              [{log.status}]
+            </strong>{" "}
+            {log.step_name && <span>{log.step_name} → </span>}
+            {log.message}
+          </div>
+        ))}
+      </div>}
     </div>
   );
 }

@@ -40,6 +40,7 @@ function WorkflowList() {
         </Link>
       </div>
 
+      <div className="card table-wrapper">
       <table border="1" cellPadding="10" cellSpacing="0" width="100%">
         <thead>
           <tr>
@@ -74,6 +75,7 @@ function WorkflowList() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

@@ -17,20 +17,22 @@ function App() {
         <h1>Workflow Engine</h1>
         
         {isAuthenticated && (
-        <nav style={{ marginBottom: "20px" }}>
-          <Link to="/" style={{ marginRight: "15px" }}>Workflows</Link>
-          <Link to="/executions">Executions</Link>
-          <button
-            onClick={() => {
-              localStorage.removeItem("token");
-              window.location.href = "/login";
-              setIsAuthenticated(false);
+          <nav>
+            <div>
+              <a href="/">Workflows</a>
+              <a href="/executions">Executions</a>
+            </div>
 
-            }}
-          >
-            Logout
-          </button>
-        </nav>
+            <button
+              className="btn-danger"
+              onClick={() => {
+                localStorage.removeItem("token");
+                window.location.href = "/login";
+              }}
+            >
+              Logout
+            </button>
+          </nav>
         )}
 
         <Routes>
