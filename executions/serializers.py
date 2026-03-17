@@ -22,7 +22,11 @@ class ExecutionLogSerializer(serializers.ModelSerializer):
 class ExecutionSerializer(serializers.ModelSerializer):
     workflow_name = serializers.CharField(source="workflow.name", read_only=True)
     current_step_name = serializers.CharField(source="current_step.name", read_only=True)
-
+    triggered_by_username = serializers.CharField(
+        source="triggered_by.username", read_only=True
+    )
+    
+    
     class Meta:
         model = Execution
         fields = [
@@ -35,6 +39,8 @@ class ExecutionSerializer(serializers.ModelSerializer):
             "current_step",
             "current_step_name",
             "retries",
+            "triggered_by",
+            "triggered_by_username",
             "started_at",
             "ended_at",
             "created_at",
@@ -46,6 +52,9 @@ class ExecutionDetailSerializer(serializers.ModelSerializer):
     workflow_name = serializers.CharField(source="workflow.name", read_only=True)
     current_step_name = serializers.CharField(source="current_step.name", read_only=True)
     logs = ExecutionLogSerializer(many=True, read_only=True)
+    triggered_by_username = serializers.CharField(
+        source="triggered_by.username", read_only=True
+    )
 
     class Meta:
         model = Execution
@@ -59,6 +68,8 @@ class ExecutionDetailSerializer(serializers.ModelSerializer):
             "current_step",
             "current_step_name",
             "retries",
+            "triggered_by",
+            "triggered_by_username",
             "started_at",
             "ended_at",
             "created_at",

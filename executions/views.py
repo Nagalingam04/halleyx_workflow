@@ -2,11 +2,17 @@ from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-
+from rest_framework.permissions import IsAuthenticated
 from workflows.models import Workflow
 from .models import Execution
 from .serializers import ExecutionSerializer, ExecutionDetailSerializer
 from engines.services import run_workflow, create_log, execute_step, evaluate_rules
+
+class ClearExecutionsView(APIView):
+
+    def delete(self, request):
+        Execution.objects.all().delete()
+        return Response({"message": "All executions deleted"})
 
 
 class ExecutionListView(generics.ListAPIView):
@@ -27,7 +33,7 @@ class ExecuteWorkflowView(APIView):
             return Response({"error": "Workflow not found."}, status=status.HTTP_404_NOT_FOUND)
 
         data = request.data.get("data", {})
-        execution, errors = run_workflow(workflow, data)
+        execution, errors = run_workflow(workflow, data, request.user)
 
         if errors:
             return Response({"errors": errors}, status=status.HTTP_400_BAD_REQUEST)
@@ -61,7 +67,31 @@ class CancelExecutionView(APIView):
 
         return Response({"message": "Execution canceled successfully."}, status=status.HTTP_200_OK)
 
+# class RetryExecutionView(APIView):
+    permission_classes = [IsAuthenticated]
 
+    def post(self, request, pk):
+        execution = Execution.objects.get(id=pk)
+
+        # increment retry count
+        execution.retries += 1
+        execution.status = "in_progress"
+        execution.save()
+
+        # clear old logs (optional but clean)
+        execution.logs.all().delete()
+
+        # rerun workflow
+        new_execution, errors = run_workflow(
+            execution.workflow,
+            execution.data,
+            request.user
+        )
+
+        return Response({
+            "message": "Retry successful",
+            "execution_id": new_execution.id
+        })
 class RetryExecutionView(APIView):
     def post(self, request, pk):
         try:

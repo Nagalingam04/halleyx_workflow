@@ -55,7 +55,9 @@ class StepSerializer(serializers.ModelSerializer):
 
 class WorkflowSerializer(serializers.ModelSerializer):
     steps_count = serializers.IntegerField(source="steps.count", read_only=True)
-
+    created_by_username = serializers.CharField(source="created_by.username", read_only=True)
+    
+    
     class Meta:
         model = Workflow
         fields = [
@@ -66,6 +68,8 @@ class WorkflowSerializer(serializers.ModelSerializer):
             "is_active",
             "input_schema",
             "steps_count",
+            "created_by",
+            "created_by_username",
             "created_at",
             "updated_at",
         ]
@@ -74,6 +78,7 @@ class WorkflowSerializer(serializers.ModelSerializer):
 
 class WorkflowDetailSerializer(serializers.ModelSerializer):
     steps = StepSerializer(many=True, read_only=True)
+    created_by_username = serializers.CharField(source="created_by.username", read_only=True)
 
     class Meta:
         model = Workflow
@@ -84,6 +89,8 @@ class WorkflowDetailSerializer(serializers.ModelSerializer):
             "version",
             "is_active",
             "input_schema",
+            "created_by",
+            "created_by_username",
             "steps",
             "created_at",
             "updated_at",

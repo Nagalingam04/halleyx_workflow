@@ -48,7 +48,15 @@ def validate_input_schema(schema, data):
 
 
 def safe_eval_condition(condition, context):
-    expr = condition.replace("&&", " and ").replace("||", " or ")
+    condition = condition.strip()
+
+    expr = (
+        condition
+        .replace("&&", " and ")
+        .replace("||", " or ")
+        .replace("true", "True")
+        .replace("false", "False")
+    )
 
     allowed_pattern = r"^[a-zA-Z0-9_ <>=!&|().'\"-]+$"
     if not re.match(allowed_pattern, expr):
@@ -65,6 +73,8 @@ def evaluate_rules(step, context, execution):
         if rule.condition == "DEFAULT":
             default_rule = rule
             continue
+
+        
 
         try:
             matched = safe_eval_condition(rule.condition, context)
@@ -153,7 +163,8 @@ def execute_step(step, execution):
         raise ValueError(f"Unsupported step type: {step.step_type}")
 
 
-def run_workflow(workflow, data):
+def run_workflow(workflow, data, user = None):
+
     schema_errors = validate_input_schema(workflow.input_schema, data)
     if schema_errors:
         return None, schema_errors
@@ -168,8 +179,11 @@ def run_workflow(workflow, data):
         status="in_progress",
         data=data,
         current_step=start_step,
+        triggered_by= user if user.is_authenticated else None,
     )
 
+    
+    
     create_log(
         execution=execution,
         message=f"Execution started for workflow '{workflow.name}'",

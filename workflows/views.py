@@ -1,6 +1,7 @@
 from rest_framework import generics, status
 from rest_framework.response import Response
 from .models import Workflow, Step, Rule
+from rest_framework.permissions import IsAuthenticated
 from .serializers import (
     WorkflowSerializer,
     WorkflowDetailSerializer,
@@ -13,6 +14,10 @@ class WorkflowListCreateView(generics.ListCreateAPIView):
     queryset = Workflow.objects.all().order_by("-created_at")
     serializer_class = WorkflowSerializer
 
+    def perform_create(self, serializer):
+        serializer.save(
+            created_by=self.request.user if self.request.user.is_authenticated else None
+        )
 
 class WorkflowDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Workflow.objects.all()

@@ -5,6 +5,7 @@ from .views import (
     ExecuteWorkflowView,
     CancelExecutionView,
     RetryExecutionView,
+    ClearExecutionsView
 )
 
 urlpatterns = [
@@ -13,4 +14,5 @@ urlpatterns = [
     path("workflows/<uuid:workflow_id>/execute/", ExecuteWorkflowView.as_view(), name="workflow-execute"),
     path("executions/<uuid:pk>/cancel/", CancelExecutionView.as_view(), name="execution-cancel"),
     path("executions/<uuid:pk>/retry/", RetryExecutionView.as_view(), name="execution-retry"),
+    path("executions/clear/", ClearExecutionsView.as_view()),
 ]

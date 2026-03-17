@@ -120,6 +120,9 @@ function WorkflowEditor() {
 
   return (
     <div>
+      <p>
+        <strong>Created By:</strong> {workflow.created_by_username || "Anonymous"}
+      </p>
       <h2>{id ? "Edit Workflow" : "Create Workflow"}</h2>
 
       <form onSubmit={handleWorkflowSubmit} style={{ marginBottom: "30px" }}>

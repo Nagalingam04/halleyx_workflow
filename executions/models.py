@@ -1,6 +1,7 @@
 import uuid
 from django.db import models
 from workflows.models import Workflow, Step
+from django.contrib.auth.models import User
 
 
 class Execution(models.Model):
@@ -25,6 +26,10 @@ class Execution(models.Model):
     ended_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    triggered_by = models.ForeignKey(
+    User, on_delete=models.SET_NULL, null=True, blank=True)
+
+    
 
     def __str__(self):
         return f"Execution {self.id} - {self.workflow.name}"
