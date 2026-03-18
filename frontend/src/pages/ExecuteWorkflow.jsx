@@ -19,7 +19,6 @@ function ExecuteWorkflow() {
       const res = await api.get(`/workflows/${id}/`);
       setWorkflow(res.data);
 
-      // generate sample input from schema
       const schema = res.data.input_schema || {};
       const sample = {};
 
@@ -60,13 +59,11 @@ function ExecuteWorkflow() {
   <div className="container">
     <h2 style={{ marginBottom: "15px" }}>Execute Workflow</h2>
 
-    {/* Workflow Info */}
     <div className="card">
       <h3>{workflow.name}</h3>
       <p style={{ opacity: 0.7 }}>{workflow.description}</p>
     </div>
 
-    {/* Input Schema */}
     <div className="card">
       <h3>Expected Input</h3>
 
@@ -83,7 +80,6 @@ function ExecuteWorkflow() {
       </div>
     </div>
 
-    {/* Input JSON */}
     <div className="card">
       <h3>Input Data</h3>
 
@@ -100,12 +96,11 @@ function ExecuteWorkflow() {
 
       <div style={{ marginTop: "10px" }}>
         <button onClick={runWorkflow}>
-          Run Workflow 🚀
+          Run Workflow 
         </button>
       </div>
     </div>
 
-    {/* Result */}
     {result && (
       <div className="card">
         <h3>Execution Result</h3>
@@ -130,8 +125,7 @@ function ExecuteWorkflow() {
         </p>
       </div>
     )}
-
-    {/* Logs */}
+    
     {result && (
       <div className="card">
         <h3>Execution Logs</h3>

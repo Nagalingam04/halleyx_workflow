@@ -330,3 +330,13 @@ nav a:hover {
     font-size: 13px;
   }
 }
+
+select {
+  background-color: #1e293b;
+  color: white;
+}
+
+select option {
+  background-color: #1e293b;
+  color: white;
+}

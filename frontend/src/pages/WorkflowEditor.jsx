@@ -5,6 +5,11 @@ import api from "../api/axios";
 function WorkflowEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [editingStepId, setEditingStepId] = useState(null);
+  const [editStepData, setEditStepData] = useState({});
+
+  const [editingRuleId, setEditingRuleId] = useState(null);
+  const [editRuleData, setEditRuleData] = useState({});
 
   const [workflow, setWorkflow] = useState({
     name: "",
@@ -21,6 +26,39 @@ function WorkflowEditor() {
     is_start: false,
   });
 
+  const updateStep = async (stepId) => {
+    try {
+      await api.put(`/steps/${stepId}/`, {
+        ...editStepData,
+        metadata: JSON.parse(editStepData.metadata),
+      });
+
+      setEditingStepId(null);
+      fetchWorkflow();
+    } catch (err) {
+      console.error("Error updating step", err);
+    }
+  };
+
+  const updateRule = async (ruleId) => {
+    try {
+      await api.put(`/rules/${ruleId}/`, {
+        ...editRuleData,
+        priority: Number(editRuleData.priority),
+        next_step:
+          editRuleData.next_step === "null"
+            ? null
+            : editRuleData.next_step,
+      });
+
+      setEditingRuleId(null);
+      fetchWorkflow();
+    } catch (err) {
+      console.error("Error updating rule", err);
+    }
+  };
+    
+  
   const [rulesByStep, setRulesByStep] = useState({});
   const [newRule, setNewRule] = useState({});
 
@@ -232,13 +270,64 @@ function WorkflowEditor() {
           </form>
         </div>
 
-        {/* Steps */}
         <div>
           <h3 style={{ marginBottom: "10px" }}>Steps & Rules</h3>
 
           {steps.map((step) => (
             <div className="card step-card" key={step.id}>
-              <h4>{step.name}</h4>
+              {editingStepId === step.id ? (
+              <>
+                <input
+                  className="input"
+                  value={editStepData.name}
+                  onChange={(e) =>
+                    setEditStepData({ ...editStepData, name: e.target.value })
+                  }
+                />
+
+                <select
+                  className="input"
+                  value={editStepData.step_type}
+                  onChange={(e) =>
+                    setEditStepData({ ...editStepData, step_type: e.target.value })
+                  }
+                >
+                  <option value="task">Task</option>
+                  <option value="approval">Approval</option>
+                  <option value="notification">Notification</option>
+                </select>
+
+                <textarea
+                  className="input"
+                  value={editStepData.metadata}
+                  onChange={(e) =>
+                    setEditStepData({ ...editStepData, metadata: e.target.value })
+                  }
+                />
+
+                <button onClick={() => updateStep(step.id)}>Save</button>
+                <button onClick={() => setEditingStepId(null)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <h4>{step.name}</h4>
+
+                <button
+                  onClick={() => {
+                    setEditingStepId(step.id);
+                    setEditStepData({
+                      name: step.name,
+                      step_type: step.step_type,
+                      metadata: JSON.stringify(step.metadata, null, 2),
+                    });
+                  }}
+                >
+                  Edit Step
+                </button>
+              </>
+            )}
+              
+              {/* <h4>{step.name}</h4> */}
 
               <p>
                 <strong>Type:</strong> {step.step_type} |{" "}
@@ -250,18 +339,88 @@ function WorkflowEditor() {
                 {step.is_start ? "Yes" : "No"}
               </p>
 
-              {/* Rules */}
               <h5 style={{ marginTop: "10px" }}>Rules</h5>
 
               {(rulesByStep[step.id] || []).map((rule) => (
+                <div key={rule.id} className="rule-item">
+                  {editingRuleId === rule.id ? (
+                    <>
+                      <input
+                        className="input"
+                        value={editRuleData.condition}
+                        onChange={(e) =>
+                          setEditRuleData({
+                            ...editRuleData,
+                            condition: e.target.value,
+                          })
+                        }
+                      />
+
+                      <input
+                        className="input"
+                        type="number"
+                        value={editRuleData.priority}
+                        onChange={(e) =>
+                          setEditRuleData({
+                            ...editRuleData,
+                            priority: e.target.value,
+                          })
+                        }
+                      />
+
+                      <select
+                        className="input"
+                        value={editRuleData.next_step || ""}
+                        onChange={(e) =>
+                          setEditRuleData({
+                            ...editRuleData,
+                            next_step: e.target.value,
+                          })
+                        }
+                      >
+                        <option value="">Next Step</option>
+                        {steps.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                        <option value="null">END</option>
+                      </select>
+
+                      <button onClick={() => updateRule(rule.id)}>Save</button>
+                      <button onClick={() => setEditingRuleId(null)}>Cancel</button>
+                    </>
+                  ) : (
+                    <>
+                      <strong>P{rule.priority}</strong> — {rule.condition} →{" "}
+                      {rule.next_step_name || "END"}
+
+                      <button
+                        onClick={() => {
+                          setEditingRuleId(rule.id);
+                          setEditRuleData({
+                            condition: rule.condition,
+                            priority: rule.priority,
+                            next_step: rule.next_step,
+                          });
+                        }}
+                        style={{ marginLeft: "10px" }}
+                      >
+                        Edit
+                      </button>
+                    </>
+                  )}
+                </div>
+              ))}
+                            
+              {/* {(rulesByStep[step.id] || []).map((rule) => (
                 <div key={rule.id} className="rule-item">
                   <strong>P{rule.priority}</strong> —{" "}
                   {rule.condition} →{" "}
                   {rule.next_step_name || "END"}
                 </div>
-              ))}
+              ))} */}
 
-              {/* Add Rule */}
               <div style={{ marginTop: "15px" }}>
                 <input
                   className="input"
@@ -331,169 +490,6 @@ function WorkflowEditor() {
   </div>
 );
 
-  // return (
-  //   <div>
-  //     <p>
-  //       <strong>Created By:</strong> {workflow.created_by_username || "Anonymous"}
-  //     </p>
-  //     <h2>{id ? "Edit Workflow" : "Create Workflow"}</h2>
-
-  //     <form onSubmit={handleWorkflowSubmit} style={{ marginBottom: "30px" }}>
-  //       <div>
-  //         <label>Name:</label><br />
-  //         <input
-  //           value={workflow.name}
-  //           onChange={(e) => setWorkflow({ ...workflow, name: e.target.value })}
-  //           style={{ width: "400px" }}
-  //         />
-  //       </div>
-
-  //       <div style={{ marginTop: "10px" }}>
-  //         <label>Description:</label><br />
-  //         <textarea
-  //           value={workflow.description}
-  //           onChange={(e) => setWorkflow({ ...workflow, description: e.target.value })}
-  //           rows="3"
-  //           style={{ width: "400px" }}
-  //         />
-  //       </div>
-
-  //       <div style={{ marginTop: "10px" }}>
-  //         <label>Input Schema (JSON):</label><br />
-  //         <textarea
-  //           value={workflow.input_schema}
-  //           onChange={(e) => setWorkflow({ ...workflow, input_schema: e.target.value })}
-  //           rows="10"
-  //           style={{ width: "500px" }}
-  //         />
-  //       </div>
-
-  //       <button type="submit" style={{ marginTop: "10px" }}>
-  //         Save Workflow
-  //       </button>
-  //     </form>
-
-  //     {id && (
-  //       <>
-  //         <h3>Add Step</h3>
-  //         <form onSubmit={addStep} style={{ marginBottom: "30px" }}>
-  //           <input
-  //             placeholder="Step name"
-  //             value={newStep.name}
-  //             onChange={(e) => setNewStep({ ...newStep, name: e.target.value })}
-  //           />
-  //           <select
-  //             value={newStep.step_type}
-  //             onChange={(e) => setNewStep({ ...newStep, step_type: e.target.value })}
-  //           >
-  //             <option value="task">task</option>
-  //             <option value="approval">approval</option>
-  //             <option value="notification">notification</option>
-  //           </select>
-  //           <input
-  //             type="number"
-  //             value={newStep.order}
-  //             onChange={(e) => setNewStep({ ...newStep, order: e.target.value })}
-  //             style={{ width: "70px" }}
-  //           />
-  //           <label>
-  //             <input
-  //               type="checkbox"
-  //               checked={newStep.is_start}
-  //               onChange={(e) => setNewStep({ ...newStep, is_start: e.target.checked })}
-  //             />
-  //             Start Step
-  //           </label>
-  //           <br /><br />
-  //           <textarea
-  //             placeholder="Metadata JSON"
-  //             value={newStep.metadata}
-  //             onChange={(e) => setNewStep({ ...newStep, metadata: e.target.value })}
-  //             rows="4"
-  //             style={{ width: "400px" }}
-  //           />
-  //           <br />
-  //           <button type="submit">Add Step</button>
-  //         </form>
-
-  //         <h3>Steps and Rules</h3>
-  //         {steps.map((step) => (
-  //           <div
-  //             key={step.id}
-  //             style={{ border: "1px solid #ccc", padding: "15px", marginBottom: "20px" }}
-  //           >
-  //             <p><strong>{step.name}</strong> ({step.step_type})</p>
-  //             <p>Order: {step.order} | Start: {step.is_start ? "Yes" : "No"}</p>
-
-  //             <h4>Rules</h4>
-  //             <ul>
-  //               {(rulesByStep[step.id] || []).map((rule) => (
-  //                 <li key={rule.id}>
-  //                   Priority {rule.priority} - {rule.condition} → {rule.next_step_name || "END"}
-  //                 </li>
-  //               ))}
-  //             </ul>
-
-  //             <h5>Add Rule</h5>
-  //             <input
-  //               placeholder="Condition"
-  //               value={newRule[step.id]?.condition || ""}
-  //               onChange={(e) =>
-  //                 setNewRule({
-  //                   ...newRule,
-  //                   [step.id]: {
-  //                     ...newRule[step.id],
-  //                     condition: e.target.value,
-  //                   },
-  //                 })
-  //               }
-  //               style={{ width: "300px" }}
-  //             />
-  //             <input
-  //               type="number"
-  //               placeholder="Priority"
-  //               value={newRule[step.id]?.priority || 1}
-  //               onChange={(e) =>
-  //                 setNewRule({
-  //                   ...newRule,
-  //                   [step.id]: {
-  //                     ...newRule[step.id],
-  //                     priority: e.target.value,
-  //                   },
-  //                 })
-  //               }
-  //               style={{ width: "80px", marginLeft: "10px" }}
-  //             />
-  //             <select
-  //               value={newRule[step.id]?.next_step || ""}
-  //               onChange={(e) =>
-  //                 setNewRule({
-  //                   ...newRule,
-  //                   [step.id]: {
-  //                     ...newRule[step.id],
-  //                     next_step: e.target.value,
-  //                   },
-  //                 })
-  //               }
-  //               style={{ marginLeft: "10px" }}
-  //             >
-  //               <option value="">Select next step</option>
-  //               {steps.map((s) => (
-  //                 <option key={s.id} value={s.id}>
-  //                   {s.name}
-  //                 </option>
-  //               ))}
-  //               <option value="null">END</option>
-  //             </select>
-  //             <button onClick={() => addRule(step.id)} style={{ marginLeft: "10px" }}>
-  //               Add Rule
-  //             </button>
-  //           </div>
-  //         ))}
-  //       </>
-  //     )}
-  //   </div>
-  // );
 }
 
 export default WorkflowEditor;
